@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>검 강화하기</title>
+    <style>
+        body { background: #1a1a1a; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: sans-serif; margin: 0; }
+        .box { background: #2a2a2a; padding: 40px; border-radius: 20px; text-align: center; box-shadow: 0 0 30px rgba(0,0,0,0.5); width: 300px; }
+        .sword-container { height: 150px; display: flex; align-items: center; justify-content: center; margin: 15px 0; }
+        #sword { font-size: 100px; transition: 0.2s; display: block; }
+        .lvl { font-size: 24px; font-weight: bold; color: #ffd700; margin-bottom: 10px; }
+        .desc { color: #888; margin-bottom: 25px; font-size: 14px; height: 18px; }
+        button { background: #e67e22; border: none; color: white; padding: 18px; font-size: 20px; border-radius: 12px; cursor: pointer; width: 100%; font-weight: bold; }
+        button:active { transform: scale(0.96); }
+        #log { margin-top: 25px; height: 20px; font-weight: bold; }
+        /* 확률 표시 스타일 */
+        #chance-info { color: #3498db; font-size: 16px; margin-bottom: 5px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div id="lvl" class="lvl">+0 평범한 검</div>
+        <div class="sword-container">
+            <div id="sword">🔪</div>
+        </div>
+        <div id="chance-info">다음 강화 확률: 100%</div>
+        <div id="desc" class="desc">(+5부터는 파괴 위험!)</div>
+        <button onclick="enhance()">강화 시작!</button>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        let level = 0;
+        
+        const swordIcons = [
+            '🔪', '🗡️', '⚔️', '🔱', '👑'
+        ];
+
+        // 현재 레벨 기준 성공 확률을 계산하는 함수
+        function getChance(lvl) {
+            return Math.max(100 - (lvl * 10), 5);
+        }
+
+        function enhance() {
+            let chance = getChance(level);
+            let roll = Math.random() * 100;
+            let log = document.getElementById('log');
+
+            if (roll < chance) {
+                level++;
+                log.innerHTML = '<span style="color:#2ecc71">강화 성공! ✨</span>';
+            } else {
+                if (level >= 5) {
+                    level = 0;
+                    log.innerHTML = '<span style="color:#e74c3c">강화 실패.. 파괴되었습니다! 💀</span>';
+                } else {
+                    log.innerHTML = '<span style="color:#f1c40f">강화 실패! (파괴 면함)</span>';
+                }
+            }
+
+            updateUI();
+        }
+
+        // 화면을 갱신하는 함수
+        function updateUI() {
+            let swordName = ' 평범한 검';
+            let iconIndex = 0;
+
+            if (level === 0) {
+                swordName = ' 평범한 검';
+                iconIndex = 0;
+            } else if (level < 4) {
+                swordName = ' 강화된 검';
+                iconIndex = 1;
+            } else if (level < 7) {
+                swordName = ' 날카로운 검';
+                iconIndex = 2;
+            } else if (level < 10) {
+                swordName = ' 전설의 검';
+                iconIndex = 3;
+            } else {
+                swordName = ' 신화의 신검';
+                iconIndex = 4;
+            }
+
+            // 텍스트 및 이모지 업데이트
+            document.getElementById('lvl').innerText = '+' + level + swordName;
+            
+            const swordEl = document.getElementById('sword');
+            swordEl.innerText = swordIcons[iconIndex];
+            
+            if(level === 0) {
+                swordEl.style.transform = 'scale(1)';
+            } else {
+                swordEl.style.transform = 'scale(' + (1 + level * 0.05) + ') rotate(' + (level * 5) + 'deg)';
+            }
+
+            // [추가] 다음 강화 확률 계산 및 UI 반영
+            let nextChance = getChance(level);
+            document.getElementById('chance-info').innerText = '다음 강화 확률: ' + nextChance + '%';
+
+            // [추가] +5단계 이상일 때 경고 문구 강조
+            let descEl = document.getElementById('desc');
+            if (level >= 5) {
+                descEl.innerHTML = '<span style="color:#e74c3c; font-weight:bold;">⚠️ 실패 시 파괴 주의!</span>';
+            } else {
+                descEl.innerText = '(+5부터는 파괴 위험!)';
+                descEl.style.color = '#888';
+            }
+        }
+    </script>
+</body>
+</html>
